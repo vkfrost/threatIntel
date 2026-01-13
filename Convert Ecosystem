@@ -1,0 +1,51 @@
+import csv
+
+INPUT_CSV = "dependencies.csv"
+OUTPUT_CSV = "dependencies_normalized.csv"
+
+ECOSYSTEM_MAP = {
+    "maven": "Maven",
+    "gradle": "Maven",
+    "npm": "npm",
+    "yarn": "npm",
+    "pnpm": "npm",
+    "pip": "PyPI",
+    "pypi": "PyPI",
+    "go": "Go",
+    "golang": "Go",
+    "nuget": "NuGet",
+    "composer": "Packagist",
+    "bundler": "RubyGems",
+    "rubygems": "RubyGems",
+    "cargo": "crates.io",
+    "pub": "Pub",
+    "swift": "Swift"
+    "apk": "Alpine",
+    "alpine": "Alpine", 
+    "ubuntu": "Ubuntu",
+    "apt-ubuntu": "Ubuntu",
+    "debian": "Debian",
+    "apt-debian": "Debian",
+    "apt": "Ubuntu"
+}
+
+def normalize_ecosystem(packager):
+    if not packager:
+        return "Unknown"
+    return ECOSYSTEM_MAP.get(packager.strip().lower(), "Unknown")
+
+with open(INPUT_CSV, newline='', encoding="utf-8") as infile, \
+     open(OUTPUT_CSV, "w", newline='', encoding="utf-8") as outfile:
+
+    reader = csv.DictReader(infile)
+    fieldnames = reader.fieldnames + ["Ecosystem"]
+    writer = csv.DictWriter(outfile, fieldnames=fieldnames)
+
+    writer.writeheader()
+
+    for row in reader:
+        row["Ecosystem"] = normalize_ecosystem(row.get("Packager"))
+        writer.writerow(row)
+
+print("✔ Ecosystem normalization completed.")
+print(f"Output written to {OUTPUT_CSV}")
